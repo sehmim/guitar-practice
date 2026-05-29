@@ -1,14 +1,3 @@
 {
-  ".promptvc/last_git_state_claude.json": "83810a453a09d99ce887ca2abd229414c968bf27",
-  ".promptvc/last_prompt_count_claude": "bf0d87ab1b2b0ec1a11a3973d2845b42413d9767",
-  ".promptvc/last_session_file_claude": "d8137f2320021997234b622de001ad14c83e6886",
-  ".promptvc/sessions.json": "bff1660a9f2eea6f0e196cdffe78c66793c431bf",
-  "package-lock.json": "bbf5a29e205b34f8c7f00c66af68aed1e0c63ff0",
-  "package.json": "533c574a013420ab78025d113053ecf1c232b336",
-  "src/App.jsx": "1402d242a85d216bb3efc0c096d2bd99f37425f4",
-  "src/components/Header.jsx": "55c6704d55447409e7385a94d16362dd1492c86d",
-  "src/main.jsx": "7aed83e9d99a8741ef7345bfa80c70afcff47d3d",
-  "src/state/reducer.js": "f1f0bbb7ff83a9882f642975fa443715e4ececd8",
-  "src/views/PracticeView.jsx": "4e8141ffb6ed8317e16d359bd085ced7a5b5323b",
-  "src/views/ProgressionsView.jsx": "85c61b56d2d3a7b1578cdad27908e1f605f13698"
+  "src/components/Header.jsx": "bbfab13b2e40d8eeba27cbe677646bcc8cac8e50"
 }

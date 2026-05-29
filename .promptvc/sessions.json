@@ -6,8 +6,8 @@
     "branch": "main",
     "preHash": "8767cd7f994d43f1e104cc6bb0df81de7320a427",
     "postHash": null,
-    "prompt": "Cool there is too so many features now, but theyre all in one tab, use routers and seperate them. Have a home page as marketing page that would highlight all the features",
-    "responseSnippet": "Interactive session: 5 prompts",
+    "prompt": "Make the Nav bar bigger and each section more apparent.",
+    "responseSnippet": "Interactive session: 6 prompts",
     "files": [
       ".promptvc/last_git_state_claude.json",
       ".promptvc/last_prompt_count_claude",
@@ -22,9 +22,9 @@
       "src/main.jsx",
       "src/state/reducer.js"
     ],
-    "diff": "",
+    "diff": "diff --git a/src/components/Header.jsx b/src/components/Header.jsx\nindex 55c6704..bbfab13 100644\n--- a/src/components/Header.jsx\n+++ b/src/components/Header.jsx\n@@ -1,28 +1,38 @@\n import { NavLink } from 'react-router-dom';\n-import { Guitar, BookOpen, Music, Hash, Home } from 'lucide-react';\n+import { Guitar, BookOpen, Music, Hash } from 'lucide-react';\n \n const NAV = [\n-  ['/practice', 'Practice', Guitar],\n-  ['/progressions', 'Progressions', Music],\n-  ['/scales', 'Scales', Hash],\n-  ['/logbook', 'Logbook', BookOpen],\n+  ['/practice', 'Practice', Guitar, '#FFB900'],\n+  ['/progressions', 'Progressions', Music, '#64BFFF'],\n+  ['/scales', 'Scales', Hash, '#C084FC'],\n+  ['/logbook', 'Logbook', BookOpen, '#4CAF50'],\n ];\n \n export default function Header() {\n   return (\n-    <header className=\"flex items-center justify-between px-4 py-3 border-b border-[#555555] bg-[#3C3C3C]\">\n-      <NavLink to=\"/\" className=\"flex items-center gap-2 hover:opacity-80 transition-opacity\">\n-        <Guitar size={22} className=\"text-[#FFB900]\"/>\n-        <span className=\"font-bold text-lg tracking-wide text-white\">FretBoard</span>\n-      </NavLink>\n-      <nav className=\"flex gap-1\">\n-        {NAV.map(([to, label, Icon]) => (\n+    <header className=\"border-b border-[#333333] bg-[#282828]\">\n+      {/* Top bar — logo */}\n+      <div className=\"flex items-center px-5 py-3 border-b border-[#333333]\">\n+        <NavLink to=\"/\" className=\"flex items-center gap-2.5 hover:opacity-80 transition-opacity\">\n+          <Guitar size={24} className=\"text-[#FFB900]\"/>\n+          <span className=\"font-black text-xl tracking-wide text-white\">FretBoard</span>\n+        </NavLink>\n+      </div>\n+\n+      {/* Nav row */}\n+      <nav className=\"flex\">\n+        {NAV.map(([to, label, Icon, color]) => (\n           <NavLink key={to} to={to}\n             className={({ isActive }) =>\n-              `flex items-center gap-1.5 px-2.5 py-1.5 rounded text-sm font-medium transition-colors\n-              ${isActive ? 'bg-[#FFB900] text-gray-950' : 'text-[#A3A3A3] hover:text-white hover:bg-[#505050]'}`\n-            }>\n-            <Icon size={14}/><span className=\"hidden sm:inline\">{label}</span>\n+              `flex-1 flex flex-col items-center gap-1 py-3 text-xs font-semibold transition-colors border-b-2 ${\n+                isActive\n+                  ? 'border-current text-white'\n+                  : 'border-transparent text-[#666666] hover:text-[#A3A3A3] hover:bg-[#2F2F2F]'\n+              }`\n+            }\n+            style={({ isActive }) => isActive ? { color, borderColor: color } : {}}>\n+            <Icon size={18}/>\n+            <span>{label}</span>\n           </NavLink>\n         ))}\n       </nav>",
     "createdAt": "2026-05-28T21:49:39Z",
-    "updatedAt": "2026-05-29T19:37:09Z",
+    "updatedAt": "2026-05-29T19:52:47Z",
     "mode": "interactive",
     "autoTagged": true,
     "inProgress": true,
@@ -109,6 +109,16 @@
           "src/views/ProgressionsView.jsx"
         ],
         "diff": ""
+      },
+      {
+        "prompt": "Make the Nav bar bigger and each section more apparent.",
+        "response": "Logo row on top, full-width nav tabs below — each section gets equal space, icon + label always visible, active tab shows colored bottom border + colored icon/text matching the feature's color.",
+        "timestamp": "2026-05-29T19:52:47Z",
+        "hash": "e2b75e532be4254b7c00fc198348a76cdbac5f31",
+        "files": [
+          "src/components/Header.jsx"
+        ],
+        "diff": "diff --git a/src/components/Header.jsx b/src/components/Header.jsx\nindex 55c6704..bbfab13 100644\n--- a/src/components/Header.jsx\n+++ b/src/components/Header.jsx\n@@ -1,28 +1,38 @@\n import { NavLink } from 'react-router-dom';\n-import { Guitar, BookOpen, Music, Hash, Home } from 'lucide-react';\n+import { Guitar, BookOpen, Music, Hash } from 'lucide-react';\n \n const NAV = [\n-  ['/practice', 'Practice', Guitar],\n-  ['/progressions', 'Progressions', Music],\n-  ['/scales', 'Scales', Hash],\n-  ['/logbook', 'Logbook', BookOpen],\n+  ['/practice', 'Practice', Guitar, '#FFB900'],\n+  ['/progressions', 'Progressions', Music, '#64BFFF'],\n+  ['/scales', 'Scales', Hash, '#C084FC'],\n+  ['/logbook', 'Logbook', BookOpen, '#4CAF50'],\n ];\n \n export default function Header() {\n   return (\n-    <header className=\"flex items-center justify-between px-4 py-3 border-b border-[#555555] bg-[#3C3C3C]\">\n-      <NavLink to=\"/\" className=\"flex items-center gap-2 hover:opacity-80 transition-opacity\">\n-        <Guitar size={22} className=\"text-[#FFB900]\"/>\n-        <span className=\"font-bold text-lg tracking-wide text-white\">FretBoard</span>\n-      </NavLink>\n-      <nav className=\"flex gap-1\">\n-        {NAV.map(([to, label, Icon]) => (\n+    <header className=\"border-b border-[#333333] bg-[#282828]\">\n+      {/* Top bar — logo */}\n+      <div className=\"flex items-center px-5 py-3 border-b border-[#333333]\">\n+        <NavLink to=\"/\" className=\"flex items-center gap-2.5 hover:opacity-80 transition-opacity\">\n+          <Guitar size={24} className=\"text-[#FFB900]\"/>\n+          <span className=\"font-black text-xl tracking-wide text-white\">FretBoard</span>\n+        </NavLink>\n+      </div>\n+\n+      {/* Nav row */}\n+      <nav className=\"flex\">\n+        {NAV.map(([to, label, Icon, color]) => (\n           <NavLink key={to} to={to}\n             className={({ isActive }) =>\n-              `flex items-center gap-1.5 px-2.5 py-1.5 rounded text-sm font-medium transition-colors\n-              ${isActive ? 'bg-[#FFB900] text-gray-950' : 'text-[#A3A3A3] hover:text-white hover:bg-[#505050]'}`\n-            }>\n-            <Icon size={14}/><span className=\"hidden sm:inline\">{label}</span>\n+              `flex-1 flex flex-col items-center gap-1 py-3 text-xs font-semibold transition-colors border-b-2 ${\n+                isActive\n+                  ? 'border-current text-white'\n+                  : 'border-transparent text-[#666666] hover:text-[#A3A3A3] hover:bg-[#2F2F2F]'\n+              }`\n+            }\n+            style={({ isActive }) => isActive ? { color, borderColor: color } : {}}>\n+            <Icon size={18}/>\n+            <span>{label}</span>\n           </NavLink>\n         ))}\n       </nav>"
       }
     ]
   },

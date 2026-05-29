@@ -65,15 +65,12 @@ export default function HomeView() {
     <div className="min-h-[calc(100vh-57px)]">
       {/* Hero */}
       <section className="text-center px-6 py-16 max-w-2xl mx-auto">
-        <div className="inline-flex items-center gap-2 bg-[#FFB900]/10 border border-[#FFB900]/30 text-[#FFB900] text-xs font-semibold px-3 py-1 rounded-full mb-6">
-          <Guitar size={12}/> Guitar practice tool
-        </div>
         <h1 className="text-4xl sm:text-5xl font-black text-white leading-tight mb-4">
-          Stop memorizing.<br/>
-          <span className="text-[#FFB900]">Start hearing.</span>
+          Tool to Practice<br/>
+          <span className="text-[#FFB900]">Chord Degrees & Scales.</span>
         </h1>
         <p className="text-[#A3A3A3] text-lg mb-8 leading-relaxed">
-          FretBoard drills chord degrees by number so you internalize the sound of every scale step — not just the shapes.
+          FretBoard drills chord degrees by number to internalize the sound of every scale step.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link to="/practice"
@@ -84,19 +81,6 @@ export default function HomeView() {
             className="flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#3C3C3C] text-white font-semibold text-base hover:bg-[#505050] transition-colors">
             Drill Scale Degrees
           </Link>
-        </div>
-      </section>
-
-      {/* Quick stats */}
-      <section className="border-y border-[#333333] bg-[#252525]">
-        <div className="max-w-2xl mx-auto px-6 py-6 grid grid-cols-3 gap-4">
-          {STATS.map(({ icon: Icon, label, sub }) => (
-            <div key={label} className="text-center">
-              <Icon size={20} className="mx-auto mb-1 text-[#FFB900]"/>
-              <div className="text-white text-sm font-semibold">{label}</div>
-              <div className="text-[#777777] text-xs">{sub}</div>
-            </div>
-          ))}
         </div>
       </section>
 

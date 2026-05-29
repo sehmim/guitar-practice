@@ -1,9 +1,30 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Play } from 'lucide-react';
 import { PROGRESSIONS, degLabel } from '../lib/progressionsData';
 import { getChordAtDegree } from '../lib/musicTheory';
 
+function ChordPill({ roman, chordName }) {
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <button
+      onClick={() => setRevealed(r => !r)}
+      className={`flex flex-col items-center rounded-lg px-3 py-2 min-w-[44px] transition-all border-2
+        ${revealed
+          ? 'bg-[#505050] border-[#FFB900]'
+          : 'bg-[#3C3C3C] border-[#555555] hover:border-[#888888]'}`}>
+      <span className="text-[10px] text-[#7A7A7A] font-mono leading-tight">{roman}</span>
+      {revealed ? (
+        <span className="text-sm font-bold text-white leading-snug">{chordName}</span>
+      ) : (
+        <span className="text-lg font-bold text-[#FFB900] leading-snug">?</span>
+      )}
+    </button>
+  );
+}
+
 export default function ProgressionsView({ state, dispatch }) {
+  const navigate = useNavigate();
   const [activeScale, setActiveScale] = useState('Major');
   const [activeGenre, setActiveGenre] = useState('All');
   const previewKey = (state.key === 'Random' ? 'C' : state.key);
@@ -15,7 +36,7 @@ export default function ProgressionsView({ state, dispatch }) {
   const handlePractice = (degrees, scaleType) => {
     dispatch({ type: 'SET_CUSTOM_SEQUENCE', sequence: degrees, scaleType });
     dispatch({ type: 'START_SESSION' });
-    dispatch({ type: 'SET_VIEW', view: 'practice' });
+    navigate('/practice');
   };
 
   return (
@@ -29,7 +50,7 @@ export default function ProgressionsView({ state, dispatch }) {
             {s}
           </button>
         ))}
-        <span className="ml-auto text-xs text-[#7A7A7A] self-center">Preview key: <span className="text-[#FFB900] font-mono">{previewKey}</span></span>
+        <span className="ml-auto text-xs text-[#7A7A7A] self-center">Key: <span className="text-[#FFB900] font-mono">{previewKey}</span></span>
       </div>
 
       {/* Genre filter */}
@@ -64,12 +85,9 @@ export default function ProgressionsView({ state, dispatch }) {
                       <Play size={11}/> Practice
                     </button>
                   </div>
-                  <div className="flex gap-1.5 flex-wrap">
+                  <div className="flex gap-2 flex-wrap">
                     {prog.degrees.map((d, i) => (
-                      <div key={i} className="flex flex-col items-center bg-[#505050] rounded-lg px-2.5 py-1.5 min-w-[36px]">
-                        <span className="text-[10px] text-[#7A7A7A] font-mono leading-tight">{romans[i]}</span>
-                        <span className="text-sm font-bold text-white leading-tight">{chordNames[i]}</span>
-                      </div>
+                      <ChordPill key={i} roman={romans[i]} chordName={chordNames[i]}/>
                     ))}
                   </div>
                 </div>

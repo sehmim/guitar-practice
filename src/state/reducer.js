@@ -1,7 +1,6 @@
 import { generateSequence, getChordAtDegree, resolveKey, resolveScale } from '../lib/musicTheory';
 
 export const initialState = {
-  view: 'practice',
   key: 'C',
   scaleType: 'Major',
   sequenceLength: 4,
@@ -60,7 +59,6 @@ export function buildRound(state, key, scale) {
 
 export function reducer(state, action) {
   switch (action.type) {
-    case 'SET_VIEW': return { ...state, view: action.view };
     case 'SET_CONFIG': return { ...state, [action.key]: action.value };
     case 'TOGGLE_METRONOME': return { ...state, metronomeAudible: !state.metronomeAudible };
     case 'SET_CUSTOM_SEQUENCE': return { ...state, customSequence: action.sequence, scaleType: action.scaleType || state.scaleType };

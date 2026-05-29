@@ -1,10 +1,13 @@
 import { useReducer, useRef, useEffect, useCallback } from "react";
+import { Routes, Route } from "react-router-dom";
 import { reducer, initialState } from "./state/reducer";
 import { computeChroma, scoreChord, getRmsFromTimeDomain, topChromaNote } from "./lib/pitchDetection";
 import storage from "./lib/storage";
 import Header from "./components/Header";
+import HomeView from "./views/HomeView";
 import PracticeView from "./views/PracticeView";
 import ProgressionsView from "./views/ProgressionsView";
+import ScalesView from "./views/ScalesView";
 import LogbookView from "./views/LogbookView";
 
 export default function App() {
@@ -220,11 +223,11 @@ export default function App() {
     }
   }, [state.sessionActive]);
 
-  const { view, storageError, logbook, sessionActive } = state;
+  const { storageError, logbook, sessionActive } = state;
 
   return (
     <div className="min-h-screen bg-[#1E1E1E] text-white">
-      <Header view={view} dispatch={dispatch}/>
+      <Header/>
 
       {storageError && (
         <div className="bg-[#3A1A1A]/50 border-b border-[#CC0000] px-4 py-2 text-sm text-[#FF7777] flex justify-between">
@@ -233,15 +236,29 @@ export default function App() {
         </div>
       )}
 
-      <main className={`max-w-2xl mx-auto px-4 py-6 space-y-4 ${sessionActive ? 'pb-24' : ''}`}>
-        {view === 'logbook' ? (
-          <LogbookView logbook={logbook} dispatch={dispatch}/>
-        ) : view === 'progressions' ? (
-          <ProgressionsView state={state} dispatch={dispatch}/>
-        ) : (
-          <PracticeView state={state} dispatch={dispatch} analyserRef={analyserRef}/>
-        )}
-      </main>
+      <Routes>
+        <Route path="/" element={<HomeView/>}/>
+        <Route path="/practice" element={
+          <main className={`max-w-2xl mx-auto px-4 py-6 space-y-4 ${sessionActive ? 'pb-24' : ''}`}>
+            <PracticeView state={state} dispatch={dispatch} analyserRef={analyserRef}/>
+          </main>
+        }/>
+        <Route path="/progressions" element={
+          <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+            <ProgressionsView state={state} dispatch={dispatch}/>
+          </main>
+        }/>
+        <Route path="/scales" element={
+          <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+            <ScalesView/>
+          </main>
+        }/>
+        <Route path="/logbook" element={
+          <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+            <LogbookView logbook={logbook} dispatch={dispatch}/>
+          </main>
+        }/>
+      </Routes>
     </div>
   );
 }

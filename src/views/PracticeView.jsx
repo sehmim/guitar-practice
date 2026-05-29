@@ -50,7 +50,6 @@ function ConfigPanel({ state, dispatch }) {
             className="w-full bg-[#505050] border border-[#666666] rounded px-2 py-1.5 text-white text-sm">
             <option value="full">Full</option>
             <option value="numbers_only">Numbers Only</option>
-            <option value="hidden">Hidden</option>
           </select>
         </div>
       </div>

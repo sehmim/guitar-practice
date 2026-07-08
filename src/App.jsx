@@ -8,6 +8,7 @@ import HomeView from "./views/HomeView";
 import PracticeView from "./views/PracticeView";
 import ProgressionsView from "./views/ProgressionsView";
 import ScalesView from "./views/ScalesView";
+import VoicingsView from "./views/VoicingsView";
 import LogbookView from "./views/LogbookView";
 
 export default function App() {
@@ -251,6 +252,11 @@ export default function App() {
         <Route path="/scales" element={
           <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
             <ScalesView/>
+          </main>
+        }/>
+        <Route path="/voicings" element={
+          <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+            <VoicingsView/>
           </main>
         }/>
         <Route path="/logbook" element={

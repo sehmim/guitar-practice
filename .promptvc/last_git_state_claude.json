@@ -1,4 +1,9 @@
 {
-  ".gitignore": "af227507434c4aa9dcac5bda76038e5a6184035f",
-  "src/views/ScalesView.jsx": "2541317a6b3a15031279b8a1db43790e1ef13634"
+  ".promptvc/last_prompt_count_claude": "c227083464fb9af8955c90d2924774ee50abb547",
+  ".promptvc/last_session_file_claude": "fdaa45c4371586dcb22b5167b67078c0c7032c6e",
+  ".promptvc/sessions.json": "706ab37890c478f9da251aff37019815adcfb6ea",
+  "src/App.jsx": "4d1b74821dd2883185c8af61b3fd5cd18db32443",
+  "src/components/Header.jsx": "d18a225a2972b4c2745313d258bbe11a490e8190",
+  "src/lib/voicings.js": "9e877dee71d34fbfb1eb62d8ef34eb01b1fbd06d",
+  "src/views/HomeView.jsx": "ac43c22b98af61a946678c91fb5f716c674cd1c5"
 }

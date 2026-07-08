@@ -1,10 +1,11 @@
 import { NavLink } from 'react-router-dom';
-import { Guitar, BookOpen, Music, Hash } from 'lucide-react';
+import { Guitar, BookOpen, Music, Hash, Layers } from 'lucide-react';
 
 const NAV = [
   ['/practice', 'Practice', Guitar, '#FFB900'],
   ['/progressions', 'Progressions', Music, '#64BFFF'],
   ['/scales', 'Scales', Hash, '#C084FC'],
+  ['/voicings', 'Voicings', Layers, '#FF6B6B'],
   ['/logbook', 'Logbook', BookOpen, '#4CAF50'],
 ];
 

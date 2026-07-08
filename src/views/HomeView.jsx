@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Guitar, Music, Hash, BookOpen, Mic, Timer, Shuffle, ChevronRight } from 'lucide-react';
+import { Guitar, Music, Hash, BookOpen, Layers, Mic, Timer, Shuffle, ChevronRight } from 'lucide-react';
 
 const FEATURES = [
   {
@@ -38,6 +38,18 @@ const FEATURES = [
       'Timed flashcard drill — 5 seconds per card',
       'Multiple choice: pick from all 7 chords in the scale',
       'Major and Natural Minor supported',
+    ],
+  },
+  {
+    to: '/voicings',
+    icon: Layers,
+    title: 'Guitar Voicings',
+    color: '#FF6B6B',
+    tagline: 'Learn and drill CAGED shapes across all keys',
+    bullets: [
+      'E / A / D root voicings for every chord',
+      'Major, minor, dom7, maj7, min7',
+      'Self-graded drill with weak spot tracking',
     ],
   },
   {

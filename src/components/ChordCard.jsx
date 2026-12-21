@@ -1,54 +1,41 @@
-import { useState, useEffect, useRef } from 'react';
+import { Check, X } from 'lucide-react';
+import { easiestVoicing } from '../lib/guitar/voicings';
+import ChordDiagram from './ChordDiagram';
 
-export default function ChordCard({ chord, result, revealed, isCurrent, degree, displayMode, showVoicings, peekActive, currentBeat, tempoEnabled, onViewVoicings }) {
-  const [flash, setFlash] = useState(false);
-  const prevBeat = useRef(-1);
+const cx = (...c) => c.filter(Boolean).join(' ');
 
-  useEffect(() => {
-    if (isCurrent && tempoEnabled && result === 'pending' && currentBeat !== prevBeat.current) {
-      prevBeat.current = currentBeat;
-      setFlash(true);
-      const t = setTimeout(() => setFlash(false), 120);
-      return () => clearTimeout(t);
-    }
-  }, [currentBeat, isCurrent, tempoEnabled, result]);
-
-  const showName = displayMode === 'full' || peekActive || revealed;
-  const showDegree = displayMode !== 'hidden' || peekActive || revealed;
-  const canViewVoicing = showVoicings && showName;
-
-  const bgColor = result === 'correct' ? 'bg-[#1A3A1A] border-[#008000]'
-    : result === 'incorrect' ? 'bg-[#3A1A1A] border-[#CC0000]'
-    : isCurrent ? 'bg-[#505050] border-[#FFB900]'
-    : 'bg-[#3C3C3C] border-[#666666]';
-
+/**
+ * One chord in a round.
+ * show: names | numbers | ear. In numbers/ear mode the name appears after you play it.
+ */
+export default function ChordCard({ chord, degree, show, result, current, peek, showShape, beatPulse, onOpen }) {
+  const done = result === 'good' || result === 'miss';
+  const nameVisible = show === 'names' || peek || done;
+  const numberVisible = show !== 'ear' || peek || done;
+  const v = showShape && nameVisible ? easiestVoicing(chord.rootPc, chord.quality) : null;
   return (
-    <div
-      onClick={canViewVoicing ? onViewVoicings : undefined}
-      className={`relative border-2 rounded-xl p-3 flex flex-col items-center gap-1 w-full
-        transition-all duration-150
-        ${bgColor}
-        ${isCurrent ? 'shadow-lg shadow-[#4A3000]/40' : ''}
-        ${flash ? 'scale-105 shadow-xl shadow-[#FFB900]/50 border-[#FFD060]' : ''}
-        ${canViewVoicing ? 'cursor-pointer active:scale-95' : ''}`}>
-      {showDegree && (
-        <span className="text-[10px] font-bold text-[#7A7A7A] uppercase tracking-wide">Deg {degree}</span>
+    <button
+      onClick={onOpen}
+      aria-label={nameVisible ? `${chord.name}, number ${degree}` : numberVisible ? `Number ${degree}` : 'Hidden chord'}
+      className={cx(
+        'relative flex min-h-[132px] flex-col items-center justify-center gap-1 rounded-card border p-3 text-center transition',
+        current ? 'border-accent bg-surface shadow-float ring-2 ring-accent' : 'border-edge bg-glass shadow-shade backdrop-blur-glass',
+        result === 'good' && 'bg-[rgba(43,201,138,0.14)]',
+        result === 'miss' && 'border-red',
+        beatPulse && current && 'animate-beat',
       )}
-      {showName ? (
-        <span className={`text-2xl font-bold leading-tight transition-colors duration-75 ${flash ? 'text-[#FFD060]' : 'text-white'}`}>{chord.name}</span>
-      ) : showDegree ? (
-        <span className={`text-2xl font-bold leading-tight transition-colors duration-75 ${flash ? 'text-white' : 'text-[#FFB900]'}`}>{degree}</span>
-      ) : (
-        <span className="text-2xl font-bold leading-tight text-[#606060]">—</span>
+    >
+      {numberVisible && (
+        <span className={cx('flex h-8 min-w-[2rem] items-center justify-center rounded-pill px-2 text-row-title', current ? 'bg-accent text-on-accent' : 'bg-pf text-pastel-ink dark:bg-tile dark:text-pm')}>
+          {degree}
+        </span>
       )}
-      {isCurrent && result === 'pending' && (
-        <div className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[#FFC820] rounded-full animate-pulse"/>
-      )}
-      {result === 'correct' && <span className="text-[#00B800] text-sm">✓</span>}
-      {result === 'incorrect' && <span className="text-[#FF4444] text-sm">✗</span>}
-      {canViewVoicing && (
-        <span className="text-[9px] text-[#666666] mt-0.5">tap</span>
-      )}
-    </div>
+      {nameVisible
+        ? <span className="text-[34px] font-extrabold leading-none tracking-[-1px] text-ink">{chord.name}</span>
+        : <span className="text-[34px] font-extrabold leading-none text-dash">?</span>}
+      {v && <div className="mt-1"><ChordDiagram voicing={v} size={0.55} /></div>}
+      {result === 'good' && <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-pill bg-mint text-pastel-ink"><Check size={15} strokeWidth={3} /></span>}
+      {result === 'miss' && <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-pill bg-red text-white"><X size={15} strokeWidth={3} /></span>}
+    </button>
   );
 }

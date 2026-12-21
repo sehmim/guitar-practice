@@ -1,270 +1,116 @@
-import { useReducer, useRef, useEffect, useCallback } from "react";
-import { Routes, Route } from "react-router-dom";
-import { reducer, initialState } from "./state/reducer";
-import { computeChroma, scoreChord, getRmsFromTimeDomain, topChromaNote } from "./lib/pitchDetection";
-import storage from "./lib/storage";
-import Header from "./components/Header";
-import HomeView from "./views/HomeView";
-import PracticeView from "./views/PracticeView";
-import ProgressionsView from "./views/ProgressionsView";
-import ScalesView from "./views/ScalesView";
-import VoicingsView from "./views/VoicingsView";
-import LogbookView from "./views/LogbookView";
+import { lazy, Suspense } from 'react';
+import { Routes, Route, Navigate, NavLink, Link, useLocation } from 'react-router-dom';
+import { Sun, Guitar, Grid3x3, Ear, Drum, Cable, Star, Moon, Settings } from 'lucide-react';
+import { SettingsProvider, useSettings } from './lib/settings';
+
+const TodayView = lazy(() => import('./views/TodayView'));
+const ChordsView = lazy(() => import('./views/chords/ChordsView'));
+const NeckView = lazy(() => import('./views/neck/NeckView'));
+const EarsView = lazy(() => import('./views/ears/EarsView'));
+const BeatView = lazy(() => import('./views/beat/BeatView'));
+const GearView = lazy(() => import('./views/gear/GearView'));
+const ProgressView = lazy(() => import('./views/ProgressView'));
+const SettingsView = lazy(() => import('./views/SettingsView'));
+
+export const TABS = [
+  { to: '/', label: 'Today', icon: Sun, tone: 'coral', end: true },
+  { to: '/chords', label: 'Chords', icon: Guitar, tone: 'lilac' },
+  { to: '/neck', label: 'Neck', icon: Grid3x3, tone: 'sky' },
+  { to: '/ears', label: 'Ears', icon: Ear, tone: 'pink' },
+  { to: '/beat', label: 'Beat', icon: Drum, tone: 'orange' },
+  { to: '/gear', label: 'Gear', icon: Cable, tone: 'yellow' },
+];
+
+function TopBar() {
+  const { settings, set } = useSettings();
+  const night = settings.theme === 'night' || (settings.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  return (
+    <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 pt-4 sm:px-6">
+      <Link to="/" className="flex items-center gap-2.5" aria-label="FretBoard home">
+        <span className="flex h-10 w-10 items-center justify-center rounded-pill bg-[linear-gradient(180deg,#FFFFFF_0%,#E4E6EE_100%)] text-pastel-ink shadow-shade">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
+            <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M3 10h18M3 14h18M9 5v14M15 5v14" stroke="currentColor" strokeWidth="1.4" />
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+          </svg>
+        </span>
+        <span className="text-[19px] font-extrabold tracking-[-0.4px] text-ink">FretBoard</span>
+      </Link>
+      <div className="flex items-center gap-2">
+        <NavLink to="/progress" aria-label="Your progress" title="Your progress"
+          className={({ isActive }) => `inline-flex h-11 w-11 items-center justify-center rounded-pill border ${isActive ? 'border-accent bg-accent text-on-accent' : 'border-line bg-tile text-ink'}`}>
+          <Star size={19} />
+        </NavLink>
+        <button aria-label={night ? 'Day look' : 'Night look'} title={night ? 'Day look' : 'Night look'}
+          onClick={() => set('theme', night ? 'day' : 'night')}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-pill border border-line bg-tile text-ink">
+          {night ? <Sun size={19} /> : <Moon size={19} />}
+        </button>
+        <NavLink to="/settings" aria-label="Settings" title="Settings"
+          className={({ isActive }) => `inline-flex h-11 w-11 items-center justify-center rounded-pill border ${isActive ? 'border-accent bg-accent text-on-accent' : 'border-line bg-tile text-ink'}`}>
+          <Settings size={19} />
+        </NavLink>
+      </div>
+    </header>
+  );
+}
+
+function TabBar() {
+  return (
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+      <div className="flex w-full max-w-xl gap-1 rounded-pill border border-edge bg-glass-strong p-[5px] shadow-float backdrop-blur-glass-strong">
+        {TABS.map(({ to, label, icon: Icon, end }) => (
+          <NavLink key={to} to={to} end={end}
+            className={({ isActive }) => `flex min-h-[56px] flex-1 flex-col items-center justify-center gap-[3px] rounded-pill text-tab transition ${isActive ? 'bg-tint text-ink' : 'text-sub hover:text-ink'}`}>
+            <Icon size={22} strokeWidth={2} />
+            {label}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+function Loading() {
+  return <div className="mx-auto max-w-3xl px-6 py-16 text-center text-copy text-sub">Getting ready…</div>;
+}
+
+function Shell() {
+  const loc = useLocation();
+  return (
+    <div className="min-h-screen">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-pill focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
+      <TopBar />
+      <main id="main" key={loc.pathname.split('/')[1]}>
+        <Suspense fallback={<Loading />}>
+          <Routes>
+            <Route path="/" element={<TodayView />} />
+            <Route path="/chords/:tab?" element={<ChordsView />} />
+            <Route path="/neck/:tab?" element={<NeckView />} />
+            <Route path="/ears/:tab?" element={<EarsView />} />
+            <Route path="/beat/:tab?" element={<BeatView />} />
+            <Route path="/gear/:tab?" element={<GearView />} />
+            <Route path="/progress" element={<ProgressView />} />
+            <Route path="/settings" element={<SettingsView />} />
+            {/* Old addresses */}
+            <Route path="/practice" element={<Navigate to="/chords/play" replace />} />
+            <Route path="/progressions" element={<Navigate to="/chords/songs" replace />} />
+            <Route path="/scales" element={<Navigate to="/chords/quiz" replace />} />
+            <Route path="/voicings" element={<Navigate to="/chords/shapes" replace />} />
+            <Route path="/logbook" element={<Navigate to="/progress" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </main>
+      <TabBar />
+    </div>
+  );
+}
 
 export default function App() {
-  const [state, dispatch] = useReducer(reducer, initialState);
-
-  const audioCtxRef = useRef(null);
-  const analyserRef = useRef(null);
-  const sourceRef = useRef(null);
-  const detectionRafRef = useRef(null);
-  const metronomeRef = useRef(null);
-  const metronomeAudibleRef = useRef(true);
-  const nextClickTimeRef = useRef(0);
-  const beatCountRef = useRef(0);
-  const chordBeatCountRef = useRef(0);
-  const countingInRef = useRef(false);
-  const stableNoteRef = useRef(null);
-  const stableCountRef = useRef(0);
-  const currentChordIndexRef = useRef(0);
-
-  // Load logbook on mount
-  useEffect(() => {
-    async function load() {
-      try {
-        const keys = await storage.list();
-        const entries = (await Promise.all(keys.map(k => storage.get(k)))).filter(Boolean);
-        entries.sort((a,b) => b.date?.localeCompare(a.date));
-        dispatch({ type: 'SET_LOGBOOK', entries });
-      } catch {
-        // no entries yet
-      }
-    }
-    load();
-  }, []);
-
-  // Keep refs in sync with state for use in RAF/interval callbacks
-  const stateRef = useRef(state);
-  stateRef.current = state;
-  currentChordIndexRef.current = state.currentChordIndex;
-  metronomeAudibleRef.current = state.metronomeAudible;
-
-  // Mic setup
-  const startMic = useCallback(async () => {
-    try {
-      if (!audioCtxRef.current) audioCtxRef.current = new AudioContext();
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') await ctx.resume();
-      const source = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 8192;
-      source.connect(analyser);
-      analyserRef.current = analyser;
-      sourceRef.current = source;
-      dispatch({ type: 'SET_MIC', active: true });
-    } catch {
-      dispatch({ type: 'SET_MANUAL_MODE', value: true });
-    }
-  }, []);
-
-  const stopMic = useCallback(() => {
-    if (sourceRef.current) { sourceRef.current.disconnect(); sourceRef.current = null; }
-    analyserRef.current = null;
-    cancelAnimationFrame(detectionRafRef.current);
-    dispatch({ type: 'SET_MIC', active: false });
-  }, []);
-
-  // Pitch detection loop
-  useEffect(() => {
-    if (!state.micActive || state.roundState !== 'playing' || state.sessionPaused) {
-      cancelAnimationFrame(detectionRafRef.current);
-      return;
-    }
-    const timeBuf = new Float32Array(2048);
-    const freqBuf = new Float32Array(4096);
-    let prevBeat = -1;
-    const SCORE_THRESHOLD = 0.35;
-
-    function loop() {
-      detectionRafRef.current = requestAnimationFrame(loop);
-      const analyser = analyserRef.current;
-      if (!analyser) return;
-
-      analyser.getFloatTimeDomainData(timeBuf);
-      if (getRmsFromTimeDomain(timeBuf) < 0.01) {
-        stableNoteRef.current = null;
-        return;
-      }
-
-      analyser.getFloatFrequencyData(freqBuf);
-      const sampleRate = audioCtxRef.current?.sampleRate || 44100;
-      const chroma = computeChroma(freqBuf, sampleRate, analyser.fftSize);
-      const topNote = topChromaNote(chroma);
-      stableNoteRef.current = topNote;
-      if (topNote) dispatch({ type: 'SET_DETECTED', note: topNote, freq: null });
-
-      const s = stateRef.current;
-      if (s.roundState !== 'playing') return;
-
-      if (s.tempoEnabled) {
-        const beat = s.currentBeat;
-        if (beat !== prevBeat && beat >= 0) {
-          prevBeat = beat;
-          if (s.chordResults[s.currentChordIndex] === 'pending') {
-            const expected = s.chords[s.currentChordIndex];
-            if (expected) {
-              const sc = scoreChord(chroma, expected.root, expected.quality);
-              if (sc >= SCORE_THRESHOLD) {
-                dispatch({ type: 'CHORD_RESULT', index: s.currentChordIndex, result: 'correct' });
-              }
-            }
-          }
-        }
-      } else {
-        const prevNote = stableNoteRef.current;
-        stableCountRef.current = topNote === prevNote ? stableCountRef.current + 1 : 1;
-        if (stableCountRef.current >= 5 && s.chordResults[s.currentChordIndex] === 'pending') {
-          const expected = s.chords[s.currentChordIndex];
-          if (expected) {
-            const sc = scoreChord(chroma, expected.root, expected.quality);
-            if (sc >= SCORE_THRESHOLD) {
-              dispatch({ type: 'CHORD_RESULT', index: s.currentChordIndex, result: 'correct' });
-              stableCountRef.current = 0;
-            }
-          }
-        }
-      }
-    }
-    loop();
-    return () => cancelAnimationFrame(detectionRafRef.current);
-  }, [state.micActive, state.roundState, state.sessionPaused]);
-
-  // Metronome
-  const scheduleClick = useCallback((time, isDownbeat) => {
-    const ctx = audioCtxRef.current;
-    if (!ctx || !metronomeAudibleRef.current) return;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.frequency.value = isDownbeat ? 1000 : 800;
-    gain.gain.setValueAtTime(0.15, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
-    osc.start(time); osc.stop(time + 0.08);
-  }, []);
-
-  useEffect(() => {
-    if (!state.tempoEnabled || !state.sessionActive || state.sessionPaused ||
-        state.roundState === 'config' || state.roundState === 'session_end' || state.roundState === 'round_complete') {
-      clearInterval(metronomeRef.current);
-      return;
-    }
-
-    if (!audioCtxRef.current) audioCtxRef.current = new AudioContext();
-    const ctx = audioCtxRef.current;
-    ctx.resume().catch(() => {});
-
-    const beatsPerBar = parseInt(state.timeSignature.split('/')[0]);
-    const secondsPerBeat = 60 / state.bpm;
-    nextClickTimeRef.current = 0;
-    beatCountRef.current = 0;
-    chordBeatCountRef.current = 0;
-    countingInRef.current = state.roundState === 'countdown';
-
-    const totalCountInBeats = beatsPerBar;
-
-    metronomeRef.current = setInterval(() => {
-      const ctx2 = audioCtxRef.current;
-      if (!ctx2 || ctx2.state === 'suspended') return;
-
-      if (nextClickTimeRef.current < ctx2.currentTime) {
-        nextClickTimeRef.current = ctx2.currentTime + 0.05;
-      }
-
-      while (nextClickTimeRef.current < ctx2.currentTime + 0.1) {
-        const beat = beatCountRef.current;
-        const isDownbeat = beat % beatsPerBar === 0;
-        scheduleClick(nextClickTimeRef.current, isDownbeat);
-
-        const t = nextClickTimeRef.current - ctx2.currentTime;
-        setTimeout(() => dispatch({ type: 'SET_BEAT', beat: beat % beatsPerBar }), Math.max(0, t * 1000));
-
-        if (countingInRef.current) {
-          if (beat >= totalCountInBeats - 1) {
-            countingInRef.current = false;
-            const t2 = nextClickTimeRef.current - ctx2.currentTime + secondsPerBeat;
-            setTimeout(() => dispatch({ type: 'END_COUNTDOWN' }), Math.max(0, t2 * 1000));
-          }
-        } else {
-          chordBeatCountRef.current++;
-          if (chordBeatCountRef.current >= state.beatsPerChord) {
-            chordBeatCountRef.current = 0;
-            const chordIdx = currentChordIndexRef.current;
-            const t3 = nextClickTimeRef.current + secondsPerBeat - ctx2.currentTime;
-            setTimeout(() => dispatch({ type: 'ADVANCE_CHORD', index: chordIdx }), Math.max(0, t3 * 1000));
-          }
-        }
-
-        beatCountRef.current++;
-        nextClickTimeRef.current += secondsPerBeat;
-      }
-    }, 25);
-
-    return () => clearInterval(metronomeRef.current);
-  }, [state.tempoEnabled, state.sessionActive, state.sessionPaused, state.roundState, state.bpm, state.timeSignature, state.beatsPerChord, scheduleClick]);
-
-  // Start mic / AudioContext when session starts
-  useEffect(() => {
-    if (state.sessionActive) {
-      if (!audioCtxRef.current) audioCtxRef.current = new AudioContext();
-      if (!state.micActive && !state.manualMode) startMic();
-    } else {
-      stopMic();
-      clearInterval(metronomeRef.current);
-    }
-  }, [state.sessionActive]);
-
-  const { storageError, logbook, sessionActive } = state;
-
   return (
-    <div className="min-h-screen bg-[#1E1E1E] text-white">
-      <Header/>
-
-      {storageError && (
-        <div className="bg-[#3A1A1A]/50 border-b border-[#CC0000] px-4 py-2 text-sm text-[#FF7777] flex justify-between">
-          <span>{storageError}</span>
-          <button onClick={() => dispatch({ type: 'SET_STORAGE_ERROR', msg: null })} className="text-[#FF4444] hover:text-white">×</button>
-        </div>
-      )}
-
-      <Routes>
-        <Route path="/" element={<HomeView/>}/>
-        <Route path="/practice" element={
-          <main className={`max-w-2xl mx-auto px-4 py-6 space-y-4 ${sessionActive ? 'pb-24' : ''}`}>
-            <PracticeView state={state} dispatch={dispatch} analyserRef={analyserRef}/>
-          </main>
-        }/>
-        <Route path="/progressions" element={
-          <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-            <ProgressionsView state={state} dispatch={dispatch}/>
-          </main>
-        }/>
-        <Route path="/scales" element={
-          <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-            <ScalesView/>
-          </main>
-        }/>
-        <Route path="/voicings" element={
-          <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-            <VoicingsView/>
-          </main>
-        }/>
-        <Route path="/logbook" element={
-          <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-            <LogbookView logbook={logbook} dispatch={dispatch}/>
-          </main>
-        }/>
-      </Routes>
-    </div>
+    <SettingsProvider>
+      <Shell />
+    </SettingsProvider>
   );
 }

@@ -4,58 +4,64 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Single-file React guitar chord practice app. Full spec in `PLAN.md`.
+React guitar practice app (Vite, multi-file). Original spec in `PLAN.md`; research and roadmap in `docs/research/platform-research.md`; design rules in `docs/design-system.md`.
+
+## Commands
+
+- `npm run dev` — dev server
+- `npm test` — Vitest unit tests (theory, voicings, audio maths, practice engine, gear catalog)
+- `npm run build` — production build
 
 ## Stack
 
-- Single `.jsx` file (artifact-style)
-- Tailwind utility classes only; inline `<style>` blocks OK for keyframes
-- `useState` + `useReducer` for state
-- `window.storage.get/set/list/delete` for persistence — NOT `localStorage`
-- Web Audio API for mic input + metronome (no external audio libs)
+- React 18, React Router 7 (lazy routes), Vite 6
+- Tailwind utility classes only; keyframes live in `tailwind.config.js`
+- `useState` + `useReducer` for state; app data in `src/lib/practice/store.js` (`useStore()`)
+- `src/lib/storage.js` for persistence: `window.storage` when present, else `localStorage`. Never call `localStorage` directly
+- Web Audio API only (no external audio libs): mic, pitch, chroma, synth, metronome, onset worklet, pedals, amp
 - `lucide-react` for icons, `recharts` for charts
-- No external API calls — all client-side
+- No external API calls — all client-side. Fonts are self-hosted via `@fontsource`
 
 ## Architecture
 
 ```
-App
-├── PracticeView
-│   ├── ConfigPanel
-│   ├── SequenceDisplay → ChordVoicingDiagram (inline SVG)
-│   ├── AudioDetector
-│   ├── Metronome
-│   ├── Timer
-│   └── RoundComplete
-├── LogbookView
-│   ├── SummaryStats
-│   └── SessionList
-└── Music Theory Utils (pure functions)
-    ├── getScaleNotes(key, scaleType)
-    ├── getChordAtDegree(key, scaleType, degree) → { root, quality, name }
-    ├── getVoicings(root, quality) → up to 3 voicings
-    ├── frequencyToNote(freq) → { note, octave, cents }
-    └── generateSequence(length) → number[]
+App (TopBar, floating TabBar, routes)
+├── TodayView            daily plan (routine.js), share link #r=
+├── chords/              PlayDrill, QuizDrill, SongsView, ShapesView, SwitchDrill
+├── neck/                Explorer, NoteFinder, FretQuiz, DegreeFinder, Triads
+├── ears/                HomeNote, Jumps, Colors, ChordPath, CopyMe
+├── beat/                ClickView (useMetronome), TimingView, RecordView
+├── gear/                TunerView, PedalsView, BoardView, ToneView (gearKit: useRig, Player, PedalArt)
+├── ProgressView         charts, neck map, logbook, backup
+└── SettingsView
+lib/
+├── theory/   notes (spelling, ♯/♭), scales (keys, signatures), chords (qualities, roman numerals), progressions
+├── guitar/   tuning, voicings (open + movable shapes), triads
+├── audio/    engine (shared AudioContext, mic), pitch (YIN), chroma (chord match), synth, metronome, onset, fx, rig
+├── gear/     catalog (pedals, order rules, boards, amp knobs, recipes, fixes)
+└── practice/ srs (SM-2), store, routine
 ```
 
-## Key Decisions
+## Key decisions
 
-**Pitch detection**: Autocorrelation-based (YIN or similar) on `AnalyserNode` buffer. MVP = root note detection only. Match detected root against expected chord root.
+**Spelling**: pitch classes are integers; names come from letter arithmetic, so every key spells correctly (F major → B♭, G♯ major → F𝄪). With no key, use the ♯ / ♭ / both setting.
 
-**Metronome timing**: `AudioContext.currentTime` scheduling — NOT `setInterval`. Lookahead ~100ms, check interval ~25ms. Keep mic and metronome on same `AudioContext`.
+**Harmony**: the “classic” chord set follows the original spec — Major: 1=Maj, 2=min, 3=min, 4=Maj, 5=Dom7, 6=min, 7=dim. Minor: 1=min, 2=dim, 3=Maj, 4=min, 5=min, 6=Maj, 7=Dom7. Plain triads and full sevenths are also offered.
 
-**Display modes**: full → numbers-only → hidden. After playing a chord in non-full mode, reveal chord name as feedback.
+**Detection**: single notes use YIN on the shared analyser. Chords use peak-picked chroma averaged over ~300 ms, scored against templates; a match needs a margin over rival chords. Mic opens with echoCancellation, noiseSuppression and autoGainControl off and is closed (tracks stopped) when a page stops listening. Always keep a tap / key fallback.
 
-**Voicing templates**: Hard-coded CAGED shapes (E/A/D root strings) stored as relative-fret templates, transposed by root fret. Cover Major, minor, dom7, diminished.
+**Timing**: metronome schedules on `AudioContext.currentTime` with look-ahead — never `setInterval` for audio. Mic and metronome share one `AudioContext`.
 
-**Scale harmonization**:
-- Major: 1=Maj, 2=min, 3=min, 4=Maj, 5=Dom7, 6=min, 7=dim, 8=Maj
-- Minor: 1=min, 2=dim, 3=Maj, 4=min, 5=min, 6=Maj, 7=Dom7, 8=min
+**Gear**: pedals and the amp are plain Web Audio nodes (`fx.js`), chained by `Rig` (`rig.js`). Pedal pages use a clean amp so the pedal is what you hear. Do not create a Rig (or any AudioContext sound) before a user tap: use `useRig().peek()` to update only an existing rig.
+
+**Practice items**: spaced-repetition IDs use prefixes `note:` `deg:` `int:` `qual:` `num:` `quiz:` `shape:` `path:` `copy:` `triad:` `song:` `timing:`. Progress and the daily plan read them by prefix.
 
 ## UI
 
-Dark theme, musical/pedalboard aesthetic. Large chord names (readable from arm's length). Mobile-responsive. Green/red flash on correct/incorrect detection.
+Pastel design system (`docs/design-system.md`): day theme default, night via `.night` on `<html>`. One pastel per section (`<Page tone>`), frosted cards, fully round controls, 44 px minimum touch targets, ink accent for the selected state, mint for done, red for wrong. Large readable text. Mobile first; check 390 px wide.
 
-## Out of Scope
+All copy is written for a 2nd grader: short sentences, everyday words, say what to do next.
+
+## Out of scope
 
 No auth, no backing tracks, no music notation, no server.

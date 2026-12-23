@@ -16,9 +16,10 @@ The words in the app are written so a 2nd grader can follow them.
 | **Chords** | Play by number (mic checks the chord) · Number quiz · Song chords (famous progressions in any key) · Chord shapes · Quick changes (one-minute changes) |
 | **Neck** | Look around (any scale or chord, any key, capo, tunings) · Find notes (mic) · Tap quiz · Find numbers · Little chords (triads on string sets) |
 | **Ears** | Hear the numbers (scale degrees after a cadence) · Note jumps (intervals) · Chord colors (qualities) · Chord path (progressions by ear) · Copy me (call and response) |
+| **Skills** | Scales (every shape of 12 scales in any key, 4 patterns, picked / legato / down-up) · Legato (hammer-ons, pull-offs, slides, trill challenge) · Picking (down-up, finger spider, string crossing and skipping) · Bends and vibrato (bend-to-pitch meter, vibrato wave). Play at your pace or with the click; speed records saved |
 | **Beat** | Click (meters, subdivisions, swing, gap click, random mute, speed trainer, tap tempo) · On time? (onset timing vs the click, latency check) · Record me |
 | **Gear** | Tuner · What pedals do (15 pedals you can hear) · Build a board (signal chain you can reorder, bypass and follow step by step) · Dial a tone (amp knobs, 6-step method, recipes, fix-it buttons, before/after) |
-| **Progress** | Minutes per day, accuracy by area, neck map, ear map, quick-change bests, logbook, backup file |
+| **Progress** | Minutes per day, accuracy by area, neck map, ear map, quick-change bests, speed records, logbook, backup file |
 | **Settings** | Day / night, ♯ / ♭ / both, left-handed, tuning, sound delay, hands-free keys |
 
 Sharps and flats are spelled by key (F major has B♭, G♯ major has F𝄪). Outside a key you choose ♯, ♭ or both.
@@ -57,10 +58,10 @@ src/
 ├── components/             ui kit (pastel design system), Fretboard, ChordDiagram,
 │                           ChordCard, Knob, KeyPicker, ShapeSheet, SubNav
 ├── views/                  TodayView, ProgressView, SettingsView
-│   ├── chords/  neck/  ears/  beat/  gear/
+│   ├── chords/  neck/  ears/  skills/  beat/  gear/
 └── lib/
     ├── theory/             notes, scales, chords, progressions
-    ├── guitar/             tuning, voicings, triads
+    ├── guitar/             tuning, voicings, triads, exercises
     ├── audio/              engine, pitch, chroma, synth, metronome, onset, fx, rig
     ├── gear/               pedal, amp and tone-recipe catalog
     ├── practice/           srs, store, routine

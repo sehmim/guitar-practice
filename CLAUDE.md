@@ -9,7 +9,7 @@ React guitar practice app (Vite, multi-file). Original spec in `PLAN.md`; resear
 ## Commands
 
 - `npm run dev` — dev server
-- `npm test` — Vitest unit tests (theory, voicings, audio maths, practice engine, gear catalog)
+- `npm test` — Vitest unit tests (theory, voicings, audio maths, practice engine, gear catalog, exercises)
 - `npm run build` — production build
 
 ## Stack
@@ -30,13 +30,14 @@ App (TopBar, floating TabBar, routes)
 ├── chords/              PlayDrill, QuizDrill, SongsView, ShapesView, SwitchDrill
 ├── neck/                Explorer, NoteFinder, FretQuiz, DegreeFinder, Triads
 ├── ears/                HomeNote, Jumps, Colors, ChordPath, CopyMe
+├── skills/              ScalesView, LegatoView, PickingView, BendsView (Runner: fretboard + tab, at my pace / with the click)
 ├── beat/                ClickView (useMetronome), TimingView, RecordView
 ├── gear/                TunerView, PedalsView, BoardView, ToneView (gearKit: useRig, Player, PedalArt)
 ├── ProgressView         charts, neck map, logbook, backup
 └── SettingsView
 lib/
 ├── theory/   notes (spelling, ♯/♭), scales (keys, signatures), chords (qualities, roman numerals), progressions
-├── guitar/   tuning, voicings (open + movable shapes), triads
+├── guitar/   tuning, voicings (open + movable shapes), triads, exercises (scale shapes, patterns, legato, picking, trill and vibrato maths)
 ├── audio/    engine (shared AudioContext, mic), pitch (YIN), chroma (chord match), synth, metronome, onset, fx, rig
 ├── gear/     catalog (pedals, order rules, boards, amp knobs, recipes, fixes)
 └── practice/ srs (SM-2), store, routine
@@ -53,6 +54,8 @@ lib/
 **Timing**: metronome schedules on `AudioContext.currentTime` with look-ahead — never `setInterval` for audio. Mic and metronome share one `AudioContext`.
 
 **Gear**: pedals and the amp are plain Web Audio nodes (`fx.js`), chained by `Rig` (`rig.js`). Pedal pages use a clean amp so the pedal is what you hear. Do not create a Rig (or any AudioContext sound) before a user tap: use `useRig().peek()` to update only an existing rig.
+
+**Skills**: an exercise is a list of `{ s, f, midi, tech, label }` notes (`exercises.js`). `Runner` plays any list: at my pace (the mic matches the exact note, with Next / pedal keys as the fallback) or with the click (cursor per metronome tick after a one-bar count-in). Bends, vibrato and trills read every pitch frame through `usePitch({ onFrame })`. Speed records go to `fb:bests` via `saveBest`.
 
 **Practice items**: spaced-repetition IDs use prefixes `note:` `deg:` `int:` `qual:` `num:` `quiz:` `shape:` `path:` `copy:` `triad:` `song:` `timing:`. Progress and the daily plan read them by prefix.
 

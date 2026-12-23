@@ -16,12 +16,14 @@ export const BLOCKS = {
   colors:    { area: 'ears',   color: 'pink',   title: 'Chord colors',       what: 'Happy, sad, or spooky?',               to: '/ears/colors',   minutes: 2, prefix: 'qual:' },
   song:      { area: 'chords', color: 'lilac',  title: 'Song chords',        what: 'Play a famous chord pattern.',         to: '/chords/songs',  minutes: 3 },
   tone:      { area: 'gear',   color: 'yellow', title: 'Make a sound',       what: 'Turn the amp knobs. Find a sound you love.', to: '/gear/tone', minutes: 2 },
+  scales:    { area: 'skills', color: 'coral',  title: 'Scale shapes',       what: 'Play a scale shape up and down. Slow and clean.', to: '/skills/scales', minutes: 2 },
+  legato:    { area: 'skills', color: 'coral',  title: 'Hammer and pull',    what: 'Many notes, few picks. Smooth like water.', to: '/skills/legato', minutes: 2 },
 };
 
 const PLANS = {
   10: ['tune', 'notes', 'homeNote', 'numbers'],
-  20: ['tune', 'notes', 'homeNote', 'numbers', 'changes', 'beat', 'jumps', 'tone'],
-  30: ['tune', 'notes', 'homeNote', 'numbers', 'changes', 'beat', 'triads', 'jumps', 'timing', 'colors', 'song'],
+  20: ['tune', 'notes', 'homeNote', 'numbers', 'changes', 'beat', 'scales', 'jumps'],
+  30: ['tune', 'notes', 'homeNote', 'numbers', 'changes', 'scales', 'beat', 'legato', 'triads', 'jumps', 'timing', 'song'],
 };
 
 function areaAccuracy(items, prefix) {

@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Check, ChevronRight, Share2, Flame, Guitar, Grid3x3, Ear, Drum, Cable, Gauge, Link as LinkIcon, X } from 'lucide-react';
+import { Check, ChevronRight, Share2, Flame, Guitar, Grid3x3, Ear, Drum, Cable, Gauge, Dumbbell, Footprints, Waves, Link as LinkIcon, X } from 'lucide-react';
 import { useStore, today, markBlockDone, streak } from '../lib/practice/store';
 import { buildRoutine, encodeRoutine, decodeRoutine } from '../lib/practice/routine';
 import { dueCount } from '../lib/practice/srs';
 import { Page, Title, Mk, Lead, Card, Panel, Segmented, Section, SecButton, Button, Tile, Badge } from '../components/ui';
 
-const AREA_ICON = { gear: Cable, neck: Grid3x3, ears: Ear, chords: Guitar, beat: Drum };
+const AREA_ICON = { gear: Cable, neck: Grid3x3, ears: Ear, chords: Guitar, beat: Drum, skills: Dumbbell };
 
 const CORNERS = [
   { to: '/chords/play', icon: Guitar, tone: 'lilac', title: 'Chords', text: 'Play chords by number. Learn shapes. Switch fast.' },
   { to: '/neck/look', icon: Grid3x3, tone: 'sky', title: 'Neck', text: 'Find every note on the guitar.' },
   { to: '/ears/home', icon: Ear, tone: 'pink', title: 'Ears', text: 'Hear a note. Know its number.' },
+  { to: '/skills/scales', icon: Footprints, tone: 'coral', title: 'Scales', text: 'Learn scale shapes. Play them up and down.' },
+  { to: '/skills/legato', icon: Waves, tone: 'coral', title: 'Finger skills', text: 'Hammer-ons, pull-offs, picking and bends.' },
   { to: '/beat/click', icon: Drum, tone: 'orange', title: 'Beat', text: 'Play on time with the click.' },
   { to: '/gear/tuner', icon: Gauge, tone: 'yellow', title: 'Tuner', text: 'Get your strings in tune.' },
   { to: '/gear/pedals', icon: Cable, tone: 'yellow', title: 'Pedals and tone', text: 'What pedals do. How to set your amp.' },
@@ -45,7 +47,7 @@ export default function TodayView() {
   };
 
   return (
-    <Page tone="coral">
+    <Page tone="grey">
       <Title size="hello">{hello}. Let’s <Mk>play.</Mk></Title>
       <Lead>A little practice every day beats a lot once a week.</Lead>
 
@@ -102,7 +104,7 @@ export default function TodayView() {
       </Section>
 
       <Section title="Explore">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {CORNERS.map(c => (
             <Link key={c.to} to={c.to} className={`t-${c.tone} group rounded-panel bg-pf p-4 text-pastel-ink transition hover:-translate-y-0.5 dark:border dark:border-edge dark:bg-glass dark:text-ink`}>
               <span className="flex h-10 w-10 items-center justify-center rounded-icon bg-surface text-pastel-ink dark:bg-pf"><c.icon size={20} /></span>

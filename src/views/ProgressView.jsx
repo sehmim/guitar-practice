@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { Flame, Clock, BookOpen, Star, Trash2, Download, Upload, ArrowRight } from 'lucide-react';
+import { Flame, Clock, BookOpen, Star, Trash2, Download, Upload, ArrowRight, Trophy } from 'lucide-react';
 import { useStore, today, streak, deleteSession, reloadStore } from '../lib/practice/store';
 import { exportAll, importAll } from '../lib/storage';
 import { useSettings } from '../lib/settings';
@@ -21,7 +21,7 @@ const AREAS = [
   { prefix: ['song:'], label: 'Song chords', tone: 'lilac', to: '/chords/songs' },
   { prefix: ['timing:'], label: 'On time', tone: 'orange', to: '/beat/timing' },
 ];
-const AREA_TONE = { chords: 'lilac', neck: 'sky', ears: 'pink', beat: 'orange', gear: 'yellow' };
+const AREA_TONE = { chords: 'lilac', neck: 'sky', ears: 'pink', beat: 'orange', gear: 'yellow', skills: 'coral' };
 const DEG_ORDER = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '♭5', '5', '♭6', '6', '♭7', '7'];
 
 function tally(items, prefixes) {
@@ -86,7 +86,7 @@ export default function ProgressView() {
   const [confirm, setConfirm] = useState(null);
   const [backupMsg, setBackupMsg] = useState(null);
   const file = useRef(null);
-  const { items, days, log, changes } = store;
+  const { items, days, log, changes, bests = {} } = store;
 
   const chart = useMemo(() => {
     const out = [];
@@ -145,6 +145,7 @@ export default function ProgressView() {
   const pcs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   const picked = pickNote && items[`note:${pickNote.s}:${pickNote.pc}`];
   const pairs = Object.entries(changes).sort((a, b) => b[1].best - a[1].best);
+  const records = Object.entries(bests).sort((a, b) => (b[1].date || '').localeCompare(a[1].date || ''));
 
   return (
     <Page tone="mint">
@@ -292,6 +293,21 @@ export default function ProgressView() {
                 <li key={pair} className="flex items-center justify-between py-2.5">
                   <span className="text-row-title text-ink">{pair.replace('|', ' and ')}</span>
                   <span className="text-meta text-sub">Best: <b className="text-ink tabular-nums">{v.best}</b> in a minute</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </Section>
+      )}
+
+      {records.length > 0 && (
+        <Section title="Speed records">
+          <Card>
+            <ul className="divide-y divide-line">
+              {records.map(([key, v]) => (
+                <li key={key} className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="flex min-w-0 items-center gap-2 text-row-title text-ink"><Trophy size={16} className="flex-none text-sub" /> <span className="truncate">{v.name || key}</span></span>
+                  <span className="flex-none text-meta text-sub"><b className="text-ink tabular-nums">{v.value}</b> {key.startsWith('trill:') ? 'notes' : 'beats a minute'}</span>
                 </li>
               ))}
             </ul>

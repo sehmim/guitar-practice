@@ -27,10 +27,11 @@ Set with `t-<colour>` on the page (`<Page tone="…">`). It provides `--pf` (fil
 
 | Section | Pastel |
 |---|---|
-| Today | coral |
+| Today | grey |
 | Chords | lilac |
 | Neck | sky |
 | Ears | pink |
+| Skills | coral |
 | Beat | orange |
 | Gear | yellow |
 | Progress | mint |

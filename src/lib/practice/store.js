@@ -1,36 +1,45 @@
 // App data kept in memory, saved through storage, shared with React via useStore().
 // Keys: fb:items (SRS items), fb:days (minutes per day + routine blocks done),
-// fb:changes (one-minute-changes bests), session_<ts> (logbook entries).
+// fb:changes (one-minute-changes bests), fb:bests (speed records), session_<ts> (logbook entries).
 
 import { useEffect, useState } from 'react';
 import storage from '../storage';
 import { review, gradeFor } from './srs';
 
-const state = { items: {}, days: {}, changes: {}, log: [], loaded: false };
+const state = { items: {}, days: {}, changes: {}, bests: {}, log: [], loaded: false };
 const listeners = new Set();
 let saveTimer = null;
 const dirty = new Set();
 
 function emit() { listeners.forEach(fn => fn()); }
 
+function flushSave() {
+  clearTimeout(saveTimer);
+  const keys = [...dirty];
+  dirty.clear();
+  // Start every write at once, so they all begin before a closing page goes away.
+  return Promise.all(keys.map(k => storage.set(`fb:${k}`, state[k]).catch(() => { /* storage full or blocked */ })));
+}
+
 function scheduleSave(key) {
   dirty.add(key);
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
-    const keys = [...dirty];
-    dirty.clear();
-    for (const k of keys) {
-      try { await storage.set(`fb:${k}`, state[k]); } catch { /* storage full or blocked */ }
-    }
-  }, 400);
+  saveTimer = setTimeout(flushSave, 400);
+}
+
+// Save right away when the page is hidden or closed, so nothing waits on the timer.
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushSave);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
 }
 
 export async function loadStore() {
   if (state.loaded) return state;
-  const [items, days, changes] = await Promise.all(['items', 'days', 'changes'].map(k => storage.get(`fb:${k}`).catch(() => null)));
+  const [items, days, changes, bests] = await Promise.all(['items', 'days', 'changes', 'bests'].map(k => storage.get(`fb:${k}`).catch(() => null)));
   state.items = items || {};
   state.days = days || {};
   state.changes = changes || {};
+  state.bests = bests || {};
   try {
     const keys = await storage.list('session_');
     const entries = (await Promise.all(keys.map(k => storage.get(k)))).filter(Boolean);
@@ -90,6 +99,16 @@ export function saveChanges(pair, count) {
   };
   scheduleSave('changes');
   emit();
+}
+
+/** Keep a personal best (e.g. fastest clean speed). Returns true when it is a new record. */
+export function saveBest(key, value, name) {
+  const prev = state.bests[key];
+  if (prev && prev.value >= value) return false;
+  state.bests = { ...state.bests, [key]: { value, name, date: new Date().toISOString() } };
+  scheduleSave('bests');
+  emit();
+  return true;
 }
 
 /** Save a finished drill to the logbook. */

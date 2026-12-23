@@ -70,14 +70,16 @@ export function useMic(active) {
 
 /**
  * Single-note pitch from the mic, analysed off the React render path.
- * Calls onNote({ midi, pc, cents, freq }) for each newly held note; returns the live reading
- * (state updates at most ~12 times a second).
+ * Calls onNote({ midi, pc, cents, freq }) for each newly held note, and onFrame(reading | null, now)
+ * on every animation frame; returns the live reading (state updates at most ~12 times a second).
  */
-export function usePitch(active, { onNote, holdMs = 90, minRms = 0.008 } = {}) {
+export function usePitch(active, { onNote, onFrame, holdMs = 90, minRms = 0.008 } = {}) {
   const { status, raw, micRef } = useMic(active);
   const [reading, setReading] = useState(null);
   const cb = useRef(onNote);
   cb.current = onNote;
+  const frameCb = useRef(onFrame);
+  frameCb.current = onFrame;
   useEffect(() => {
     if (status !== 'on') return;
     const analyser = micRef.current.analyser;
@@ -93,6 +95,7 @@ export function usePitch(active, { onNote, holdMs = 90, minRms = 0.008 } = {}) {
         const p = yin(buf, getCtx().sampleRate);
         if (p && p.clarity > 0.85) r = { ...freqToNote(p.freq), freq: p.freq };
       }
+      frameCb.current?.(r, now);
       const held = tracker.push(r ? r.midi : null, now);
       if (held?.fresh) cb.current?.({ ...r, midi: held.midi });
       const key = r ? `${r.midi}:${Math.round(r.cents / 3)}` : '';

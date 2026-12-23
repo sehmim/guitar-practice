@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, NavLink, Link, useLocation } from 'react-router-dom';
-import { Sun, Guitar, Grid3x3, Ear, Drum, Cable, Star, Moon, Settings } from 'lucide-react';
+import { Sun, Guitar, Grid3x3, Ear, Drum, Cable, Dumbbell, Star, Moon, Settings } from 'lucide-react';
 import { SettingsProvider, useSettings } from './lib/settings';
 
 const TodayView = lazy(() => import('./views/TodayView'));
@@ -9,14 +9,16 @@ const NeckView = lazy(() => import('./views/neck/NeckView'));
 const EarsView = lazy(() => import('./views/ears/EarsView'));
 const BeatView = lazy(() => import('./views/beat/BeatView'));
 const GearView = lazy(() => import('./views/gear/GearView'));
+const SkillsView = lazy(() => import('./views/skills/SkillsView'));
 const ProgressView = lazy(() => import('./views/ProgressView'));
 const SettingsView = lazy(() => import('./views/SettingsView'));
 
 export const TABS = [
-  { to: '/', label: 'Today', icon: Sun, tone: 'coral', end: true },
+  { to: '/', label: 'Today', icon: Sun, tone: 'grey', end: true },
   { to: '/chords', label: 'Chords', icon: Guitar, tone: 'lilac' },
   { to: '/neck', label: 'Neck', icon: Grid3x3, tone: 'sky' },
   { to: '/ears', label: 'Ears', icon: Ear, tone: 'pink' },
+  { to: '/skills', label: 'Skills', icon: Dumbbell, tone: 'coral' },
   { to: '/beat', label: 'Beat', icon: Drum, tone: 'orange' },
   { to: '/gear', label: 'Gear', icon: Cable, tone: 'yellow' },
 ];
@@ -90,6 +92,7 @@ function Shell() {
             <Route path="/ears/:tab?" element={<EarsView />} />
             <Route path="/beat/:tab?" element={<BeatView />} />
             <Route path="/gear/:tab?" element={<GearView />} />
+            <Route path="/skills/:tab?" element={<SkillsView />} />
             <Route path="/progress" element={<ProgressView />} />
             <Route path="/settings" element={<SettingsView />} />
             {/* Old addresses */}

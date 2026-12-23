@@ -12,7 +12,7 @@ import { Card, Panel, Button, SecButton, Pill, PillRow, Label, Segmented, Stat, 
 const SHARP_ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const FLAT_ROOTS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
-function rootNote(pc, pref) {
+export function rootNote(pc, pref) {
   return parseNote((pref === 'flat' ? FLAT_ROOTS : SHARP_ROOTS)[pc]);
 }
 

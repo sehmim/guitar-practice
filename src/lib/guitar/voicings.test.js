@@ -74,3 +74,31 @@ describe('triads', () => {
     expect(to.frets.reduce((a, x, i) => a + Math.abs(x - from.frets[i]), 0)).toBeLessThanOrEqual(3);
   });
 });
+
+import { cagedWalk, pickVoicing, voiceProgression, voicingCenter, CAGED } from './voicings';
+
+describe('CAGED', () => {
+  it('walks C major up the neck in C-A-G-E-D order', () => {
+    const walk = cagedWalk(0, 'maj');
+    expect(walk.slice(0, 6).map(v => v.letter)).toEqual(['C', 'A', 'G', 'E', 'D', 'C']);
+    expect(walk[5].frets).toEqual([null, 15, 14, 12, 13, 12]);
+  });
+  it('keeps the chain order for every major key', () => {
+    for (let pc = 0; pc < 12; pc++) {
+      const letters = cagedWalk(pc, 'maj').map(v => v.letter);
+      const i = CAGED.indexOf(letters[0]);
+      letters.slice(0, 5).forEach((l, k) => expect(l).toBe(CAGED[(i + k) % 5]));
+    }
+  });
+  it('has five minor shapes and five seven shapes', () => {
+    expect(new Set(cagedWalk(9, 'min').map(v => v.letter)).size).toBe(5);
+    expect(new Set(cagedWalk(9, '7').map(v => v.letter)).size).toBe(5);
+  });
+  it('picks voicings near a fret, or close to the last chord', () => {
+    const prog = [[7, 'maj'], [2, 'maj'], [4, 'min'], [0, 'maj']].map(([rootPc, quality]) => ({ rootPc, quality }));
+    voiceProgression(prog, 7).forEach(v => expect(Math.abs(voicingCenter(v) - 7)).toBeLessThanOrEqual(3));
+    const close = voiceProgression(prog, 'close');
+    close.slice(1).forEach((v, i) => expect(Math.abs(voicingCenter(v) - voicingCenter(close[i]))).toBeLessThanOrEqual(4));
+    expect(pickVoicing(7, 'maj', { zone: 'open' }).open).toBe(true);
+  });
+});

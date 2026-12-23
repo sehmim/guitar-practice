@@ -18,11 +18,14 @@ const MOVABLE = {
     { shape: 'A', root: 1, offsets: [null, 0, 2, 2, 1, 0], barre: true },
     { shape: 'D', root: 2, offsets: [null, null, 0, 2, 3, 1], barre: false },
     { shape: 'C', root: 1, offsets: [null, 0, -2, -3, -2, null], barre: false },
+    { shape: 'G', root: 0, offsets: [0, -2, -3, -3, null, null], barre: false },
   ],
   7: [
     { shape: 'E', root: 0, offsets: [0, 2, 0, 1, 0, 0], barre: true },
     { shape: 'A', root: 1, offsets: [null, 0, 2, 0, 2, 0], barre: true },
     { shape: 'D', root: 2, offsets: [null, null, 0, 2, 1, 2], barre: false },
+    { shape: 'C', root: 1, offsets: [null, 0, -1, 0, -2, null], barre: false },
+    { shape: 'G', root: 0, offsets: [0, -1, -3, -3, -3, -2], barre: true },
   ],
   maj7: [
     { shape: 'E', root: 0, offsets: [0, null, 1, 1, 0, null], barre: false },
@@ -153,4 +156,75 @@ export function voicingMatches(voicing, rootPc, quality) {
 export function easiestVoicing(rootPc, quality) {
   const all = getVoicings(rootPc, quality);
   return all.find(v => v.open) || all[0] || null;
+}
+
+// ---------- CAGED ----------
+
+export const CAGED = ['C', 'A', 'G', 'E', 'D'];
+
+/** Where a voicing sits: the middle of its fretted notes (open strings count as fret 0). */
+export function voicingCenter(v) {
+  const played = v.frets.filter(f => f !== null);
+  const fretted = played.filter(f => f > 0);
+  if (!fretted.length) return 0;
+  return fretted.reduce((a, b) => a + b, 0) / fretted.length - (played.length - fretted.length) * 0.25;
+}
+
+/** The lowest and highest fret a voicing uses. */
+export function voicingSpan(v) {
+  const played = v.frets.filter(f => f !== null);
+  return { lo: Math.min(...played), hi: Math.max(...played) };
+}
+
+/**
+ * The CAGED shapes of a chord, low to high on the neck, each with its letter.
+ * A shape can show up twice, 12 frets apart, while it fits under maxFret.
+ */
+export function cagedWalk(rootPc, quality, { maxFret = 17 } = {}) {
+  const out = [];
+  for (const t of MOVABLE[quality] || []) {
+    let r = mod12(rootPc - STANDARD[t.root]);
+    const offs = t.offsets.filter(o => o !== null);
+    if (r + Math.min(...offs) < 0) r += 12;
+    for (const at of [r, r + 12]) {
+      const frets = t.offsets.map(o => (o === null ? null : at + o));
+      if (Math.max(...frets.filter(f => f !== null)) > maxFret) continue;
+      const isOpen = frets.every(f => f === null || f <= 3) && frets.some(f => f === 0);
+      const v = describe(frets, mod12(rootPc), { shape: `${t.shape} shape`, barre: t.barre && at > 0, open: isOpen });
+      out.push({ ...v, letter: t.shape, rootString: t.root, rootFret: at });
+    }
+  }
+  return out.sort((a, b) => voicingSpan(a).lo - voicingSpan(b).lo || voicingCenter(a) - voicingCenter(b));
+}
+
+/**
+ * Pick a voicing for a chord.
+ *  zone 'open'  — an open chord if there is one, else the lowest shape.
+ *  zone <fret>  — the shape that sits closest to that fret.
+ *  zone 'close' — the shape closest to the last chord (smallest move), starting low.
+ */
+export function pickVoicing(rootPc, quality, { zone = 'open', prev = null } = {}) {
+  const all = getVoicings(rootPc, quality);
+  if (!all.length) return null;
+  if (zone === 'open') return all.find(v => v.open) || all[0];
+  const target = zone === 'close' ? (prev ? voicingCenter(prev) : 3) : Number(zone);
+  let best = null, bestCost = Infinity;
+  for (const v of all) {
+    let cost = Math.abs(voicingCenter(v) - target);
+    if (zone !== 'close' && v.open && target >= 4) cost += 3;
+    if (zone === 'close' && prev && v.frets.filter(f => f !== null).length < 4) cost += 0.5;
+    if (cost < bestCost) { best = v; bestCost = cost; }
+  }
+  return best;
+}
+
+/** Voicings for a list of chords ({ rootPc, quality }). */
+export function voiceProgression(chords, zone = 'open') {
+  let prev = null;
+  return chords.map(c => (prev = pickVoicing(c.rootPc, c.quality, { zone, prev })));
+}
+
+/** MIDI notes of a voicing, low to high. */
+export function voicingMidis(v, tuning = STANDARD) {
+  return v.frets.map((f, i) => (f === null ? null : tuning[i] + f)).filter(m => m !== null);
 }

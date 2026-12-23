@@ -18,12 +18,13 @@ export const BLOCKS = {
   tone:      { area: 'gear',   color: 'yellow', title: 'Make a sound',       what: 'Turn the amp knobs. Find a sound you love.', to: '/gear/tone', minutes: 2 },
   scales:    { area: 'skills', color: 'coral',  title: 'Scale shapes',       what: 'Play a scale shape up and down. Slow and clean.', to: '/skills/scales', minutes: 2 },
   legato:    { area: 'skills', color: 'coral',  title: 'Hammer and pull',    what: 'Many notes, few picks. Smooth like water.', to: '/skills/legato', minutes: 2 },
+  jam:       { area: 'chords', color: 'lilac',  title: 'Play with the band', what: 'Drums and bass play. You play the chords.', to: '/chords/jam', minutes: 3 },
 };
 
 const PLANS = {
   10: ['tune', 'notes', 'homeNote', 'numbers'],
   20: ['tune', 'notes', 'homeNote', 'numbers', 'changes', 'beat', 'scales', 'jumps'],
-  30: ['tune', 'notes', 'homeNote', 'numbers', 'changes', 'scales', 'beat', 'legato', 'triads', 'jumps', 'timing', 'song'],
+  30: ['tune', 'notes', 'homeNote', 'numbers', 'changes', 'scales', 'beat', 'legato', 'triads', 'jumps', 'timing', 'jam'],
 };
 
 function areaAccuracy(items, prefix) {

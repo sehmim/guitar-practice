@@ -9,7 +9,7 @@ React guitar practice app (Vite, multi-file). Original spec in `PLAN.md`; resear
 ## Commands
 
 - `npm run dev` — dev server
-- `npm test` — Vitest unit tests (theory, voicings, audio maths, practice engine, gear catalog, exercises)
+- `npm test` — Vitest unit tests (theory, voicings + CAGED, audio maths, band patterns + grooves, practice engine, gear catalog, exercises)
 - `npm run build` — production build
 
 ## Stack
@@ -27,7 +27,7 @@ React guitar practice app (Vite, multi-file). Original spec in `PLAN.md`; resear
 ```
 App (TopBar, floating TabBar, routes)
 ├── TodayView            daily plan (routine.js), share link #r=
-├── chords/              PlayDrill, QuizDrill, SongsView, ShapesView, SwitchDrill
+├── chords/              PlayDrill, QuizDrill, SongsView, ShapesView, SwitchDrill, CagedView (look / walk / quiz), JamView (play along)
 ├── neck/                Explorer, NoteFinder, FretQuiz, DegreeFinder, Triads
 ├── ears/                HomeNote, Jumps, Colors, ChordPath, CopyMe
 ├── skills/              ScalesView, LegatoView, PickingView, BendsView (Runner: fretboard + tab, at my pace / with the click)
@@ -37,8 +37,8 @@ App (TopBar, floating TabBar, routes)
 └── SettingsView
 lib/
 ├── theory/   notes (spelling, ♯/♭), scales (keys, signatures), chords (qualities, roman numerals), progressions
-├── guitar/   tuning, voicings (open + movable shapes), triads, exercises (scale shapes, patterns, legato, picking, trill and vibrato maths)
-├── audio/    engine (shared AudioContext, mic), pitch (YIN), chroma (chord match), synth, metronome, onset, fx, rig
+├── guitar/   tuning, voicings (open + movable shapes, CAGED walk, voicing picker by neck zone or smallest move), triads, exercises (scale shapes, patterns, legato, picking, trill and vibrato maths)
+├── audio/    engine (shared AudioContext, mic), pitch (YIN), chroma (chord match), synth, metronome, onset, fx, rig, band (drums, bass, guitar; grooves)
 ├── gear/     catalog (pedals, order rules, boards, amp knobs, recipes, fixes)
 └── practice/ srs (SM-2), store, routine
 ```
@@ -57,7 +57,9 @@ lib/
 
 **Skills**: an exercise is a list of `{ s, f, midi, tech, label }` notes (`exercises.js`). `Runner` plays any list: at my pace (the mic matches the exact note, with Next / pedal keys as the fallback) or with the click (cursor per metronome tick after a one-bar count-in). Bends, vibrato and trills read every pitch frame through `usePitch({ onFrame })`. Speed records go to `fb:bests` via `saveBest`.
 
-**Practice items**: spaced-repetition IDs use prefixes `note:` `deg:` `int:` `qual:` `num:` `quiz:` `shape:` `path:` `copy:` `triad:` `song:` `timing:`. Progress and the daily plan read them by prefix.
+**Band**: play-alongs are original grooves over common chord patterns (`GROOVES` in `band.js`), played by synth drums, a synth bass and the Karplus–Strong guitar. Patterns are 16 steps a bar with swing; scheduling uses the same look-ahead on `AudioContext.currentTime` as the metronome. The guitar part strums whatever `pickVoicing` chose for the neck zone, so the play-along doubles as a voicing exercise. When the mic checks chords, the app's guitar is turned off so it only hears the player.
+
+**Practice items**: spaced-repetition IDs use prefixes `note:` `deg:` `int:` `qual:` `num:` `quiz:` `shape:` `path:` `copy:` `triad:` `song:` `timing:` `caged:`. Progress and the daily plan read them by prefix.
 
 ## UI
 
@@ -67,4 +69,4 @@ All copy is written for a 2nd grader: short sentences, everyday words, say what 
 
 ## Out of scope
 
-No auth, no backing tracks, no music notation, no server.
+No auth, no recorded audio or copyrighted songs (the play-along band is synthesized), no music notation, no server.

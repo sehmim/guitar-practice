@@ -18,6 +18,7 @@ const AREAS = [
   { prefix: ['path:'], label: 'Chord path', tone: 'pink', to: '/ears/path' },
   { prefix: ['num:', 'quiz:'], label: 'Chords by number', tone: 'lilac', to: '/chords/play' },
   { prefix: ['shape:'], label: 'Chord shapes', tone: 'lilac', to: '/chords/shapes' },
+  { prefix: ['caged:'], label: 'CAGED shapes', tone: 'lilac', to: '/chords/caged' },
   { prefix: ['song:'], label: 'Song chords', tone: 'lilac', to: '/chords/songs' },
   { prefix: ['timing:'], label: 'On time', tone: 'orange', to: '/beat/timing' },
 ];

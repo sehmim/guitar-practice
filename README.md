@@ -13,7 +13,7 @@ The words in the app are written so a 2nd grader can follow them.
 | Section | Parts |
 |---|---|
 | **Today** | A 10, 20 or 30 minute plan, built from what you need most. Share a plan as a link (`#r=…`). |
-| **Chords** | Play by number (mic checks the chord) · Number quiz · Song chords (famous progressions in any key) · Chord shapes · Quick changes (one-minute changes) |
+| **Chords** | Play by number (mic checks the chord) · Number quiz · Song chords (famous progressions in any key) · Chord shapes · Quick changes (one-minute changes) · CAGED (the five shapes on the neck, walk up the neck with the click, shape and chord quiz) · Play along (6 grooves with synth drums and bass; pick where on the neck to voice the chords, smallest moves, or climb each time; optional mic check) |
 | **Neck** | Look around (any scale or chord, any key, capo, tunings) · Find notes (mic) · Tap quiz · Find numbers · Little chords (triads on string sets) |
 | **Ears** | Hear the numbers (scale degrees after a cadence) · Note jumps (intervals) · Chord colors (qualities) · Chord path (progressions by ear) · Copy me (call and response) |
 | **Skills** | Scales (every shape of 12 scales in any key, 4 patterns, picked / legato / down-up) · Legato (hammer-ons, pull-offs, slides, trill challenge) · Picking (down-up, finger spider, string crossing and skipping) · Bends and vibrato (bend-to-pitch meter, vibrato wave). Play at your pace or with the click; speed records saved |
@@ -62,7 +62,7 @@ src/
 └── lib/
     ├── theory/             notes, scales, chords, progressions
     ├── guitar/             tuning, voicings, triads, exercises
-    ├── audio/              engine, pitch, chroma, synth, metronome, onset, fx, rig
+    ├── audio/              engine, pitch, chroma, synth, metronome, onset, fx, rig, band
     ├── gear/               pedal, amp and tone-recipe catalog
     ├── practice/           srs, store, routine
     ├── hooks.js  settings.jsx  storage.js
@@ -72,7 +72,7 @@ Design tokens and rules: [`docs/design-system.md`](./docs/design-system.md). Res
 
 ## Out of scope
 
-No user accounts, no backing tracks, no music notation, no server or database.
+No user accounts, no recorded audio or copyrighted songs (the play-along band is synthesized), no music notation, no server or database.
 
 ## Deploy
 

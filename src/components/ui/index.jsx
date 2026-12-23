@@ -1,7 +1,7 @@
 // Pastel design system components. Day theme first; night via the `.night` class on <html>.
 // Controls are fully round, cards are frosted glass, one pastel per section.
 
-import { useState, useId } from 'react';
+import { useState, useId, useEffect, useRef } from 'react';
 import { ChevronDown, Mic, MicOff, Info } from 'lucide-react';
 
 const cx = (...c) => c.filter(Boolean).join(' ');
@@ -125,8 +125,21 @@ export function Pill({ children, on, pastel, className, ...rest }) {
 
 /** A row of pills that scrolls sideways on small screens. */
 export function PillRow({ children, className, label }) {
+  const ref = useRef(null);
+  const last = useRef(null);
+  // When the chosen pill changes and it is hidden off the side, scroll it into the middle.
+  useEffect(() => {
+    const el = ref.current;
+    const on = el?.querySelector('[aria-pressed="true"]');
+    const i = on ? [...el.children].indexOf(on) : -1;
+    if (i === last.current) return;
+    last.current = i;
+    if (!on || el.scrollWidth <= el.clientWidth) return;
+    const r = on.getBoundingClientRect(), b = el.getBoundingClientRect();
+    if (r.left < b.left || r.right > b.right) el.scrollLeft += r.left - b.left - (b.width - r.width) / 2;
+  });
   return (
-    <div role="group" aria-label={label} className={cx('-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0', className)}>
+    <div ref={ref} role="group" aria-label={label} className={cx('-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0', className)}>
       {children}
     </div>
   );
